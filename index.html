@@ -1,1 +1,1116 @@
-<!DOCTYPE html><html lang="en" class="dark"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>ClipForge - AI Video Clipper & YouTube Automator</title><link rel="stylesheet" href="style.css"/><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"></head><body class="bg-slate-950 text-slate-100 font-['Inter',sans-serif] antialiased selection:bg-indigo-500 selection:text-white min-h-screen"><div id="root"></div><script type="module" src="index.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptPilot - Search & AI Prompt Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #090d16;
+      --bg-card: #111827;
+      --bg-input: #1f2937;
+      --border-color: #374151;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --accent-color: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --success-color: #10b981;
+    }
+    
+    [data-theme="light"] {
+      --bg-primary: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      --border-color: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --accent-color: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-glow: rgba(79, 70, 229, 0.15);
+      --success-color: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s, color 0.2s;
+      line-height: 1.5;
+    }
+
+    #error-box {
+      display: none;
+      background: #7f1d1d;
+      color: #fecaca;
+      padding: 12px 20px;
+      font-size: 13px;
+      border-bottom: 1px solid #991b1b;
+      word-break: break-all;
+      z-index: 1000;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent-color), #818cf8);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .logo-text h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.025em; }
+    .logo-text p { font-size: 12px; color: var(--text-secondary); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .icon-btn:hover { border-color: var(--accent-color); }
+
+    main {
+      flex: 1;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .hero h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .hero p { color: var(--text-secondary); font-size: 15px; }
+
+    /* Pill Tabs */
+    .tabs {
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 32px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent-color);
+      color: white;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Form Elements */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px -2px rgba(0,0,0,0.05);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group.full { grid-column: span 2; }
+    
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* Chips & Templates */
+    .chip-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .chip {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip:hover { border-color: var(--accent-color); color: var(--text-primary); }
+
+    /* Preview & Output Box */
+    .preview-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-primary);
+      min-height: 70px;
+      word-break: break-all;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--accent-color);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn.secondary {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+    .btn.secondary:hover { border-color: var(--accent-color); }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+    .quick-link {
+      font-size: 12px;
+      color: var(--accent-color);
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .quick-link:hover { text-decoration: underline; }
+
+    /* Alternatives & Score */
+    .alternatives-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .alternative-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 10px 14px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .score-container {
+      margin-bottom: 20px;
+    }
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-color);
+      transition: width 0.4s ease;
+    }
+    .score-tips {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      list-style-position: inside;
+    }
+
+    /* Cheat Sheet Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    th { font-weight: 600; color: var(--text-secondary); }
+    td code { font-family: 'JetBrains Mono', monospace; color: var(--accent-color); font-weight: 500; }
+
+    /* History Section */
+    .history-section {
+      margin-top: 40px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 32px;
+    }
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .history-content {
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .history-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .action-icon-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .action-icon-btn:hover { color: var(--text-primary); border-color: var(--accent-color); }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-color);
+      margin-top: auto;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: span 1; }
+      .header-container { padding: 12px 16px; }
+      main { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="error-box"></div>
+
+  <header>
+    <div class="header-container">
+      <div class="logo-area">
+        <div class="logo-icon">P</div>
+        <div class="logo-text">
+          <h1>PromptPilot</h1>
+          <p>Advanced Search & AI Assistant</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" title="Toggle Dark/Light Mode">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2>Craft Perfect Prompts Instantly</h2>
+      <p>Generate optimized Google search strings and structured AI prompts with a single click.</p>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('search')">Search Query Builder</button>
+      <button class="tab-btn" onclick="switchTab('ai')">AI Prompt Helper</button>
+    </div>
+
+    <!-- TAB 1: SEARCH QUERY BUILDER -->
+    <div id="tab-search" class="tab-content active">
+      <div class="card">
+        <div class="card-title">
+          <span>Templates</span>
+        </div>
+        <div class="chip-container">
+          <button class="chip" onclick="applySearchTemplate('pdf')">Find PDFs</button>
+          <button class="chip" onclick="applySearchTemplate('academic')">Academic Papers</button>
+          <button class="chip" onclick="applySearchTemplate('free')">Free Resources</button>
+          <button class="chip" onclick="applySearchTemplate('jobs')">Job Listings</button>
+          <button class="chip" onclick="applySearchTemplate('forum')">Discussions & Forums</button>
+          <button class="chip" onclick="applySearchTemplate('reviews')">Product Reviews</button>
+          <button class="chip" onclick="applySearchTemplate('news')">Recent News</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="s-topic">Main Topic</label>
+            <input type="text" id="s-topic" placeholder="e.g. quantum computing" oninput="updateSearchQuery()">
+          </div>
+          <div class="form-group">
+            <label for="s-exact">Exact Phrase</label>
+            <input type="text" id="s-exact" placeholder="e.g. error handling" oninput="updateSearchQuery()">
+          </div>
+          <div class="form-group">
+            <label for="s-include">Include Words (OR)</label>
+            <input type="text" id="s-include" placeholder="e.g. python OR javascript" oninput="updateSearchQuery()">
+          </div>
+          <div class="form-group">
+            <label for="s-exclude">Exclude Words (-)</label>
+            <input type="text" id="s-exclude" placeholder="e.g. tutorial beginner" oninput="updateSearchQuery()">
+          </div>
+          <div class="form-group">
+            <label for="s-site">Site / Domain</label>
+            <input type="text" id="s-site" placeholder="e.g. reddit.com or .edu" oninput="updateSearchQuery()">
+          </div>
+          <div class="form-group">
+            <label for="s-searchin">Search In</label>
+            <select id="s-searchin" onchange="updateSearchQuery()">
+              <option value="any">Anywhere</option>
+              <option value="intitle">Title (intitle:)</option>
+              <option value="inurl">URL (inurl:)</option>
+              <option value="intext">Text (intext:)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="s-filetype">File Type</label>
+            <select id="s-filetype" onchange="updateSearchQuery()">
+              <option value="any">Any format</option>
+              <option value="pdf">PDF (.pdf)</option>
+              <option value="docx">Word (.docx)</option>
+              <option value="pptx">PowerPoint (.pptx)</option>
+              <option value="xlsx">Excel (.xlsx)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="s-date">Date Range</label>
+            <select id="s-date" onchange="updateSearchQuery()">
+              <option value="any">Any time</option>
+              <option value="24h">Past 24 hours</option>
+              <option value="week">Past week</option>
+              <option value="month">Past month</option>
+              <option value="year">Past year</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Live Search Query</div>
+        <div id="search-preview" class="preview-box">Your search query will appear here...</div>
+        
+        <div class="action-row">
+          <button class="btn" onclick="copySearchQuery()">Copy Query</button>
+          <button class="btn" onclick="openInGoogle()">Open in Google ↗</button>
+          <button class="btn secondary" onclick="clearSearchForm()">Clear</button>
+          <button class="btn secondary" onclick="saveSearchHistory()">Save to History</button>
+        </div>
+
+        <div class="quick-links">
+          <span style="font-size:12px; color:var(--text-secondary); align-self:center;">Quick Search:</span>
+          <a href="#" class="quick-link" onclick="openSpecialSearch('scholar'); return false;">Google Scholar</a>
+          <a href="#" class="quick-link" onclick="openSpecialSearch('images'); return false;">Google Images</a>
+          <a href="#" class="quick-link" onclick="openSpecialSearch('news'); return false;">Google News</a>
+          <a href="#" class="quick-link" onclick="openSpecialSearch('youtube'); return false;">YouTube</a>
+        </div>
+
+        <div style="margin-top: 24px;">
+          <label>Alternative Versions</label>
+          <div class="alternatives-list" id="search-alternatives">
+            <div class="alternative-item"><span>Configure parameters above to see alternative queries.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Operator Cheat Sheet</div>
+        <table>
+          <thead>
+            <tr><th>Operator</th><th>Description</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>" "</code></td><td>Exact match</td><td><code>"machine learning"</code></td></tr>
+            <tr><td><code>-</code></td><td>Exclude term</td><td><code>python -snake</code></td></tr>
+            <tr><td><code>OR</code></td><td>Either term</td><td><code>cats OR dogs</code></td></tr>
+            <tr><td><code>site:</code></td><td>Specific domain</td><td><code>climate site:nasa.gov</code></td></tr>
+            <tr><td><code>filetype:</code></td><td>File extension</td><td><code>budget filetype:pdf</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: AI PROMPT HELPER -->
+    <div id="tab-ai" class="tab-content">
+      <div class="card">
+        <div class="card-title">Presets</div>
+        <div class="chip-container">
+          <button class="chip" onclick="applyAIPreset('writing')">Writing</button>
+          <button class="chip" onclick="applyAIPreset('coding')">Coding</button>
+          <button class="chip" onclick="applyAIPreset('studying')">Studying</button>
+          <button class="chip" onclick="applyAIPreset('marketing')">Marketing</button>
+          <button class="chip" onclick="applyAIPreset('summarizing')">Summarizing</button>
+          <button class="chip" onclick="applyAIPreset('brainstorming')">Brainstorming</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="ai-task">Task / Goal</label>
+            <textarea id="ai-task" placeholder="What do you want the AI to do?" oninput="updateAIOutput()"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="ai-audience">Target Audience</label>
+            <input type="text" id="ai-audience" placeholder="e.g. beginners, developers, executives" oninput="updateAIOutput()">
+          </div>
+          <div class="form-group">
+            <label for="ai-tone">Tone</label>
+            <select id="ai-tone" onchange="updateAIOutput()">
+              <option value="professional">Professional</option>
+              <option value="casual">Casual & Friendly</option>
+              <option value="academic">Academic & Precise</option>
+              <option value="witty">Witty & Engaging</option>
+              <option value="direct">Direct & Concise</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ai-format">Output Format</label>
+            <select id="ai-format" onchange="updateAIOutput()">
+              <option value="markdown">Markdown (Bullet points, headers)</option>
+              <option value="table">Comparison Table</option>
+              <option value="json">JSON data</option>
+              <option value="step-by-step">Step-by-step guide</option>
+              <option value="paragraph">Paragraph</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ai-length">Length</label>
+            <select id="ai-length" onchange="updateAIOutput()">
+              <option value="concise">Concise</option>
+              <option value="standard">Standard</option>
+              <option value="detailed">Detailed & Comprehensive</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="ai-constraints">Extra Constraints</label>
+            <input type="text" id="ai-constraints" placeholder="e.g. no jargon, use real-world examples, max 500 words" oninput="updateAIOutput()">
+          </div>
+          <div class="form-group full">
+            <label>Prompt Detail Level</label>
+            <div class="tabs" style="margin-bottom:0;">
+              <button type="button" class="tab-btn active" id="level-basic" onclick="setAILevel('basic')">Basic</button>
+              <button type="button" class="tab-btn" id="level-detailed" onclick="setAILevel('detailed')">Detailed</button>
+              <button type="button" class="tab-btn" id="level-expert" onclick="setAILevel('expert')">Expert</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Prompt Score</div>
+        <div class="score-container">
+          <div class="score-header">
+            <span id="score-text">Score: 0 / 100</span>
+            <span id="score-grade">Incomplete</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="score-bar" style="width: 0%"></div>
+          </div>
+          <ul class="score-tips" id="score-tips">
+            <li>Add a task or goal to get started.</li>
+          </ul>
+        </div>
+
+        <div class="card-title" style="margin-top:20px;">Generated Prompt</div>
+        <div id="ai-preview" class="preview-box">Fill in your prompt requirements above...</div>
+
+        <div class="action-row">
+          <button class="btn" onclick="copyAIPrompt()">Copy Prompt</button>
+          <button class="btn secondary" onclick="clearAIForm()">Clear</button>
+          <button class="btn secondary" onclick="saveAIHistory()">Save to History</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVED HISTORY SECTION -->
+    <div class="history-section">
+      <div class="card-title">
+        <span>Saved History</span>
+        <button class="action-icon-btn" onclick="clearHistory()">Clear All</button>
+      </div>
+      <div id="history-list">
+        <div style="color: var(--text-secondary); font-size: 13px; text-align: center; padding: 12px;">No saved items yet.</div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    PromptPilot • Not affiliated with Google.
+  </footer>
+
+  <script>
+    window.onerror = function(msg, url, line) {
+      const box = document.getElementById('error-box');
+      if(box) {
+        box.style.display = 'block';
+        box.textContent = 'Error: ' + msg + ' (Line ' + line + ')';
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedTheme = localStorage.getItem('pp_theme');
+        if (savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch(e){}
+      updateSearchQuery();
+      updateAIOutput();
+      renderHistory();
+    });
+
+    // Theme Toggle
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'light' ? '' : 'light';
+      if (next === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      try { localStorage.setItem('pp_theme', next); } catch(e){}
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tabs').forEach(el => {
+        // Only switch main tabs
+      });
+      const mainTabs = document.querySelectorAll('main > .tabs .tab-btn');
+      mainTabs.forEach(btn => btn.classList.remove('active'));
+      
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      if (tab === 'search') {
+        mainTabs[0].classList.add('active');
+        document.getElementById('tab-search').classList.add('active');
+      } else {
+        mainTabs[1].classList.add('active');
+        document.getElementById('tab-ai').classList.add('active');
+      }
+    }
+
+    // SEARCH BUILDER LOGIC
+    function applySearchTemplate(type) {
+      clearSearchForm();
+      if (type === 'pdf') {
+        document.getElementById('s-topic').value = 'market research report';
+        document.getElementById('s-filetype').value = 'pdf';
+      } else if (type === 'academic') {
+        document.getElementById('s-topic').value = 'machine learning transformer architecture';
+        document.getElementById('s-site').value = '.edu';
+        document.getElementById('s-filetype').value = 'pdf';
+      } else if (type === 'free') {
+        document.getElementById('s-topic').value = 'programming ebook';
+        document.getElementById('s-exclude').value = 'buy paid premium';
+      } else if (type === 'jobs') {
+        document.getElementById('s-topic').value = 'frontend engineer remote';
+        document.getElementById('s-site').value = 'boards.greenhouse.io OR lever.co';
+      } else if (type === 'forum') {
+        document.getElementById('s-topic').value = 'best mechanical keyboard';
+        document.getElementById('s-site').value = 'reddit.com';
+      } else if (type === 'reviews') {
+        document.getElementById('s-topic').value = 'sony noise canceling headphones';
+        document.getElementById('s-exact').value = 'honest review';
+      } else if (type === 'news') {
+        document.getElementById('s-topic').value = 'artificial intelligence regulation';
+        document.getElementById('s-date').value = 'week';
+      }
+      updateSearchQuery();
+    }
+
+    function buildSearchString() {
+      const topic = document.getElementById('s-topic').value.trim();
+      const exact = document.getElementById('s-exact').value.trim();
+      const include = document.getElementById('s-include').value.trim();
+      const exclude = document.getElementById('s-exclude').value.trim();
+      const site = document.getElementById('s-site').value.trim();
+      const searchin = document.getElementById('s-searchin').value;
+      const filetype = document.getElementById('s-filetype').value;
+      const date = document.getElementById('s-date').value;
+
+      let parts = [];
+      if (topic) parts.push(topic);
+      if (exact) parts.push(`"${exact}"`);
+      if (include) parts.push(`(${include})`);
+      if (exclude) {
+        const exTerms = exclude.split(' ').filter(Boolean);
+        exTerms.forEach(t => parts.push(`-${t}`));
+      }
+      if (site) parts.push(`site:${site}`);
+      if (searchin !== 'any') parts.push(`${searchin}:${topic || 'query'}`);
+      if (filetype !== 'any') parts.push(`filetype:${filetype}`);
+      
+      // Date operators approximate
+      if (date !== 'any') {
+        // Google handles via tools, but we can append visual note or query string if desired
+      }
+
+      return parts.join(' ');
+    }
+
+    function updateSearchQuery() {
+      const q = buildSearchString();
+      const preview = document.getElementById('search-preview');
+      if (!q) {
+        preview.textContent = 'Your search query will appear here...';
+      } else {
+        preview.textContent = q;
+      }
+
+      // Update alternatives
+      const altContainer = document.getElementById('search-alternatives');
+      if (!q) {
+        altContainer.innerHTML = '<div class="alternative-item"><span>Configure parameters above to see alternative queries.</span></div>';
+        return;
+      }
+
+      const topic = document.getElementById('s-topic').value.trim() || 'topic';
+      const alts = [
+        `site:medium.com OR site:substack.com ${topic}`,
+        `"how to" ${topic} guide`,
+        `${topic} tutorial beginner -advanced`
+      ];
+
+      altContainer.innerHTML = '';
+      alts.forEach(alt => {
+        const div = document.createElement('div');
+        div.className = 'alternative-item';
+        div.innerHTML = `<span>${alt}</span> <button class="action-icon-btn" onclick="useAlternative('${alt.replace(/'/g, "\\'")}')">Use</button>`;
+        altContainer.appendChild(div);
+      });
+    }
+
+    function useAlternative(str) {
+      document.getElementById('s-topic').value = str;
+      document.getElementById('s-exact').value = '';
+      document.getElementById('s-include').value = '';
+      document.getElementById('s-exclude').value = '';
+      document.getElementById('s-site').value = '';
+      document.getElementById('s-searchin').value = 'any';
+      document.getElementById('s-filetype').value = 'any';
+      updateSearchQuery();
+    }
+
+    function copySearchQuery() {
+      const q = buildSearchString();
+      if (!q) return;
+      navigator.clipboard.writeText(q);
+      event.target.textContent = 'Copied!';
+      setTimeout(() => event.target.textContent = 'Copy Query', 2000);
+    }
+
+    function openInGoogle() {
+      const q = buildSearchString();
+      if (!q) return;
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank');
+    }
+
+    function openSpecialSearch(type) {
+      const q = buildSearchString() || 'latest news';
+      let url = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+      if (type === 'scholar') url = 'https://scholar.google.com/scholar?q=' + encodeURIComponent(q);
+      if (type === 'images') url = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
+      if (type === 'news') url = 'https://www.google.com/search?tbm=nws&q=' + encodeURIComponent(q);
+      if (type === 'youtube') url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+      window.open(url, '_blank');
+    }
+
+    function clearSearchForm() {
+      document.getElementById('s-topic').value = '';
+      document.getElementById('s-exact').value = '';
+      document.getElementById('s-include').value = '';
+      document.getElementById('s-exclude').value = '';
+      document.getElementById('s-site').value = '';
+      document.getElementById('s-searchin').value = 'any';
+      document.getElementById('s-filetype').value = 'any';
+      document.getElementById('s-date').value = 'any';
+      updateSearchQuery();
+    }
+
+    // AI PROMPT HELPER LOGIC
+    let currentAILevel = 'detailed';
+
+    function setAILevel(level) {
+      currentAILevel = level;
+      ['basic', 'detailed', 'expert'].forEach(l => {
+        document.getElementById('level-' + l).classList.remove('active');
+      });
+      document.getElementById('level-' + level).classList.add('active');
+      updateAIOutput();
+    }
+
+    function applyAIPreset(type) {
+      clearAIForm();
+      if (type === 'writing') {
+        document.getElementById('ai-task').value = 'Write a compelling blog post introduction about remote work productivity.';
+        document.getElementById('ai-audience').value = 'Remote workers and managers';
+        document.getElementById('ai-tone').value = 'casual';
+        document.getElementById('ai-format').value = 'markdown';
+      } else if (type === 'coding') {
+        document.getElementById('ai-task').value = 'Write a robust debounce function in JavaScript with comments.';
+        document.getElementById('ai-audience').value = 'Frontend developers';
+        document.getElementById('ai-tone').value = 'direct';
+        document.getElementById('ai-format').value = 'markdown';
+        document.getElementById('ai-constraints').value = 'Include error handling and TypeScript types';
+      } else if (type === 'studying') {
+        document.getElementById('ai-task').value = 'Explain how photosynthesis works in simple terms.';
+        document.getElementById('ai-audience').value = 'High school students';
+        document.getElementById('ai-tone').value = 'witty';
+        document.getElementById('ai-format').value = 'step-by-step';
+      } else if (type === 'marketing') {
+        document.getElementById('ai-task').value = 'Create 5 catchy email subject lines for a SaaS product launch.';
+        document.getElementById('ai-audience').value = 'Startup founders';
+        document.getElementById('ai-tone').value = 'engaging';
+        document.getElementById('ai-format').value = 'markdown';
+      } else if (type === 'summarizing') {
+        document.getElementById('ai-task').value = 'Summarize the core arguments of the provided text into 3 key takeaways.';
+        document.getElementById('ai-audience').value = 'Professionals';
+        document.getElementById('ai-tone').value = 'direct';
+        document.getElementById('ai-format').value = 'markdown';
+      } else if (type === 'brainstorming') {
+        document.getElementById('ai-task').value = 'Brainstorm unique feature ideas for an AI note-taking app.';
+        document.getElementById('ai-audience').value = 'Product managers';
+        document.getElementById('ai-tone').value = 'professional';
+        document.getElementById('ai-format').value = 'markdown';
+      }
+      updateAIOutput();
+    }
+
+    function buildAIPromptText() {
+      const task = document.getElementById('ai-task').value.trim();
+      const audience = document.getElementById('ai-audience').value.trim();
+      const tone = document.getElementById('ai-tone').value;
+      const format = document.getElementById('ai-format').value;
+      const length = document.getElementById('ai-length').value;
+      const constraints = document.getElementById('ai-constraints').value.trim();
+
+      if (!task) return '';
+
+      if (currentAILevel === 'basic') {
+        return `${task} Tailor it for ${audience || 'general audience'} using a ${tone} tone. Format as ${format}.`;
+      }
+
+      let prompt = `Role: Expert assistant specialized in ${task.slice(0, 40)}...
+
+Context:
+You are assisting a ${audience || 'user'} who requires high-quality, accurate results.
+
+Task:
+${task}`;
+
+      if (constraints) {
+        prompt += `\n\nConstraints:\n- ${constraints}\n- Length: ${length}\n- Tone: ${tone}`;
+      } else {
+        prompt += `\n\nConstraints:\n- Length: ${length}\n- Tone: ${tone}`;
+      }
+
+      if (currentAILevel === 'expert') {
+        prompt += `\n\nInstructions for Processing:\n1. Think step-by-step before generating the output.\n2. Clearly state any assumptions made.\n3. Do not invent facts; if information is missing, provide placeholders.`;
+      }
+
+      prompt += `\n\nOutput Format:\nProvide the final response in ${format} format.`;
+
+      return prompt;
+    }
+
+    function updateAIOutput() {
+      const task = document.getElementById('ai-task').value.trim();
+      const audience = document.getElementById('ai-audience').value.trim();
+      const constraints = document.getElementById('ai-constraints').value.trim();
+
+      // Score Calculation
+      let score = 0;
+      let tips = [];
+
+      if (task.length > 5) score += 40;
+      else tips.push('Add a clear task or goal.');
+
+      if (audience) score += 20;
+      else tips.push('Specify a target audience.');
+
+      if (constraints) score += 20;
+      else tips.push('Add constraints or length requirements for better precision.');
+
+      if (currentAILevel === 'expert') score += 20;
+      else if (currentAILevel === 'detailed') score += 10;
+
+      if (score > 100) score = 100;
+
+      document.getElementById('score-text').textContent = `Score: ${score} / 100`;
+      document.getElementById('score-bar').style.width = score + '%';
+
+      let grade = 'Incomplete';
+      if (score >= 80) grade = 'Expert Level';
+      else if (score >= 50) grade = 'Good';
+      else if (score > 0) grade = 'Basic';
+      document.getElementById('score-grade').textContent = grade;
+
+      const tipsList = document.getElementById('score-tips');
+      tipsList.innerHTML = '';
+      if (tips.length === 0) {
+        const li = document.createElement('li');
+        li.textContent = 'Prompt is fully optimized!';
+        tipsList.appendChild(li);
+      } else {
+        tips.forEach(t => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          tipsList.appendChild(li);
+        });
+      }
+
+      const promptText = buildAIPromptText();
+      const preview = document.getElementById('ai-preview');
+      if (!promptText) {
+        preview.textContent = 'Fill in your prompt requirements above...';
+      } else {
+        preview.textContent = promptText;
+      }
+    }
+
+    function copyAIPrompt() {
+      const p = buildAIPromptText();
+      if (!p) return;
+      navigator.clipboard.writeText(p);
+      event.target.textContent = 'Copied!';
+      setTimeout(() => event.target.textContent = 'Copy Prompt', 2000);
+    }
+
+    function clearAIForm() {
+      document.getElementById('ai-task').value = '';
+      document.getElementById('ai-audience').value = '';
+      document.getElementById('ai-constraints').value = '';
+      updateAIOutput();
+    }
+
+    // HISTORY MANAGEMENT
+    function getHistory() {
+      try {
+        const h = localStorage.getItem('pp_history');
+        return h ? JSON.parse(h) : [];
+      } catch(e) {
+        return [];
+      }
+    }
+
+    function saveToHistory(text) {
+      if (!text) return;
+      try {
+        let history = getHistory();
+        history.unshift({ id: Date.now(), text, fav: false });
+        if (history.length > 20) history.pop();
+        localStorage.setItem('pp_history', JSON.stringify(history));
+        renderHistory();
+      } catch(e){}
+    }
+
+    function saveSearchHistory() {
+      const q = buildSearchString();
+      if (q) {
+        saveToHistory(q);
+        event.target.textContent = 'Saved!';
+        setTimeout(() => event.target.textContent = 'Save to History', 2000);
+      }
+    }
+
+    function saveAIHistory() {
+      const p = buildAIPromptText();
+      if (p) {
+        saveToHistory(p);
+        event.target.textContent = 'Saved!';
+        setTimeout(() => event.target.textContent = 'Save to History', 2000);
+      }
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      const history = getHistory();
+      
+      if (history.length === 0) {
+        list.innerHTML = '<div style="color: var(--text-secondary); font-size: 13px; text-align: center; padding: 12px;">No saved items yet.</div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      history.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <div class="history-content" title="${item.text.replace(/"/g, '&quot;')}">${item.text}</div>
+          <div class="history-actions">
+            <button class="action-icon-btn" onclick="reuseHistory('${item.text.replace(/'/g, "\\'")}')">Reuse</button>
+            <button class="action-icon-btn" onclick="copyHistory('${item.text.replace(/'/g, "\\'")}')">Copy</button>
+            <button class="action-icon-btn" onclick="deleteHistory(${item.id})">✕</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function reuseHistory(text) {
+      // Put into active search or AI based on content
+      switchTab('search');
+      document.getElementById('s-topic').value = text;
+      updateSearchQuery();
+    }
+
+    function copyHistory(text) {
+      navigator.clipboard.writeText(text);
+    }
+
+    function deleteHistory(id) {
+      try {
+        let history = getHistory();
+        history = history.filter(h => h.id !== id);
+        localStorage.setItem('pp_history', JSON.stringify(history));
+        renderHistory();
+      } catch(e){}
+    }
+
+    function clearHistory() {
+      try {
+        localStorage.removeItem('pp_history');
+        renderHistory();
+      } catch(e){}
+    }
+  </script>
+</body>
+</html>
